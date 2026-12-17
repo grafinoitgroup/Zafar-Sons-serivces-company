@@ -37,14 +37,23 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 10mm;
   }
 
   html,
-  body {
-    background: #FFFFFF !important;
+  body,
+  #root,
+  .invoice-print-wrapper,
+  .invoice-paper {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: #ffffff !important;
+    border-radius: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
   }
 
@@ -58,9 +67,13 @@
   #print-only-sheet {
     display: block !important;
     visibility: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
     width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #FFFFFF !important;
+    background: #ffffff !important;
   }
 }

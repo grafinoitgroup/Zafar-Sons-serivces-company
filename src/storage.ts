@@ -1,8 +1,11 @@
 import {
+  InvoiceElementConfig,
+  InvoiceSettings,
   LicenseMode,
   ModuleAccessConfig,
   PharmacyDatabase,
   SoftwareLockConfig,
+  TextAlignment,
 } from './types';
 
 const STORAGE_KEY = 'zafar_sons_pharmacy_db_v1';
@@ -18,6 +21,117 @@ export function getDefaultModuleAccess(): ModuleAccessConfig {
     customers: true,
     printPdf: true,
     backupRestore: true,
+  };
+}
+
+export function getDefaultInvoiceSettings(): InvoiceSettings {
+  return {
+    defaultPrinter: '',
+    companyTitle: {
+      text: 'ZAFAR SONS PHARMACY SERVICES',
+      fontSize: 22,
+      bold: true,
+      align: 'center',
+    },
+    companyAddress: {
+      text: 'Shop No89/C Jamia Masjid Bazar Near Tariq Pharmacy, HAROONABAD',
+      fontSize: 11,
+      bold: false,
+      align: 'center',
+    },
+    companyPhones: {
+      text: '0300-8560833, 0333-6317211',
+      fontSize: 11,
+      bold: false,
+      align: 'center',
+    },
+    companyLicenseNo: {
+      text: '03-311-0032-106112D',
+      fontSize: 11.5,
+      bold: false,
+      align: 'left',
+    },
+    customerBlock: {
+      text: 'CNIC: | Ntn#: | Licence#: | Expiry:',
+      fontSize: 11.5,
+      bold: false,
+      align: 'left',
+    },
+    invoiceDetailsLabels: {
+      text: 'Inv. #.: | Date: | Salesman: | Cell #: | Licence No.:',
+      fontSize: 11.5,
+      bold: true,
+      align: 'left',
+    },
+    tableHeadings: {
+      text: 'Description | Batch No. | Quantity | Unit Price | Taxes | Amount',
+      fontSize: 11.5,
+      bold: true,
+      align: 'left',
+    },
+    tableRows: {
+      text: 'Rs.',
+      fontSize: 11.5,
+      bold: false,
+      align: 'left',
+    },
+    subtotalTotalLabels: {
+      text: 'Subtotal | Total',
+      fontSize: 11.5,
+      bold: true,
+      align: 'right',
+    },
+    signatureText: {
+      text: 'for ZAFAR SONS PHARMACY SERVICES | Customer acceptance:',
+      fontSize: 11.5,
+      bold: false,
+      align: 'right',
+    },
+    warrantyHeading: {
+      text: 'WARRANTY under section 23 (1)(i) of the Drug Act 1976.',
+      fontSize: 11,
+      bold: true,
+      align: 'left',
+    },
+    warrantyBody: {
+      text: 'I MUZAMIL HUSSAIN ZAFAR, being a person resident in Pakistan carrying on business at Shop No89/C Jamia Masjid Bazar Near Tariq Pharmacy HAROONABAD under the name ZAFAR SONS PHARMACY SERVICES and being an authorised agent of the drugs, do hereby give this warranty that the drugs sold by us do not contravene in any way the provisions of section 23 of the drug act 1976.',
+      fontSize: 11,
+      bold: false,
+      align: 'left',
+    },
+    noteLine: {
+      text: 'Note: For dated item we must be informed six months prior to expiry.',
+      fontSize: 11,
+      bold: true,
+      align: 'left',
+    },
+    footerText: {
+      text: 'Powered By: Grafino Studio',
+      fontSize: 10.5,
+      bold: false,
+      align: 'center',
+    },
+  };
+}
+
+function normalizeElementConfig(
+  raw: unknown,
+  fallback: InvoiceElementConfig
+): InvoiceElementConfig {
+  if (!raw || typeof raw !== 'object') return { ...fallback };
+  const r = raw as Record<string, unknown>;
+  const validAligns: TextAlignment[] = ['left', 'center', 'right'];
+  const parsedSize = Number(r.fontSize);
+  return {
+    text: typeof r.text === 'string' ? r.text : fallback.text,
+    fontSize:
+      Number.isFinite(parsedSize) && parsedSize >= 6 && parsedSize <= 48
+        ? parsedSize
+        : fallback.fontSize,
+    bold: typeof r.bold === 'boolean' ? r.bold : fallback.bold,
+    align: validAligns.includes(r.align as TextAlignment)
+      ? (r.align as TextAlignment)
+      : fallback.align,
   };
 }
 
@@ -163,6 +277,7 @@ export function getInitialDatabase(): PharmacyDatabase {
     nextPurchaseInvoiceNo: 1,
     lockConfig: getDefaultLockConfig(),
     moduleAccess: getDefaultModuleAccess(),
+    invoiceSettings: getDefaultInvoiceSettings(),
   };
 }
 
@@ -263,6 +378,71 @@ function normalizeDatabase(raw: unknown): PharmacyDatabase | null {
     backupRestore: rawModules.backupRestore !== false,
   };
 
+  const rawInvoiceSettings = (obj.invoiceSettings || {}) as Record<string, unknown>;
+  const defaultInv = getDefaultInvoiceSettings();
+  const invoiceSettings: InvoiceSettings = {
+    defaultPrinter:
+      typeof rawInvoiceSettings.defaultPrinter === 'string'
+        ? rawInvoiceSettings.defaultPrinter
+        : defaultInv.defaultPrinter,
+    companyTitle: normalizeElementConfig(
+      rawInvoiceSettings.companyTitle,
+      defaultInv.companyTitle
+    ),
+    companyAddress: normalizeElementConfig(
+      rawInvoiceSettings.companyAddress,
+      defaultInv.companyAddress
+    ),
+    companyPhones: normalizeElementConfig(
+      rawInvoiceSettings.companyPhones,
+      defaultInv.companyPhones
+    ),
+    companyLicenseNo: normalizeElementConfig(
+      rawInvoiceSettings.companyLicenseNo,
+      defaultInv.companyLicenseNo
+    ),
+    customerBlock: normalizeElementConfig(
+      rawInvoiceSettings.customerBlock,
+      defaultInv.customerBlock
+    ),
+    invoiceDetailsLabels: normalizeElementConfig(
+      rawInvoiceSettings.invoiceDetailsLabels,
+      defaultInv.invoiceDetailsLabels
+    ),
+    tableHeadings: normalizeElementConfig(
+      rawInvoiceSettings.tableHeadings,
+      defaultInv.tableHeadings
+    ),
+    tableRows: normalizeElementConfig(
+      rawInvoiceSettings.tableRows,
+      defaultInv.tableRows
+    ),
+    subtotalTotalLabels: normalizeElementConfig(
+      rawInvoiceSettings.subtotalTotalLabels,
+      defaultInv.subtotalTotalLabels
+    ),
+    signatureText: normalizeElementConfig(
+      rawInvoiceSettings.signatureText,
+      defaultInv.signatureText
+    ),
+    warrantyHeading: normalizeElementConfig(
+      rawInvoiceSettings.warrantyHeading,
+      defaultInv.warrantyHeading
+    ),
+    warrantyBody: normalizeElementConfig(
+      rawInvoiceSettings.warrantyBody,
+      defaultInv.warrantyBody
+    ),
+    noteLine: normalizeElementConfig(
+      rawInvoiceSettings.noteLine,
+      defaultInv.noteLine
+    ),
+    footerText: normalizeElementConfig(
+      rawInvoiceSettings.footerText,
+      defaultInv.footerText
+    ),
+  };
+
   return {
     version: 1,
     items,
@@ -273,6 +453,7 @@ function normalizeDatabase(raw: unknown): PharmacyDatabase | null {
     nextPurchaseInvoiceNo,
     lockConfig,
     moduleAccess,
+    invoiceSettings,
   };
 }
 

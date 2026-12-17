@@ -1,4 +1,4 @@
-export type ScreenId = 'home' | 'sale' | 'purchase' | 'items' | 'inventory' | 'customers';
+export type ScreenId = 'home' | 'sale' | 'purchase' | 'items' | 'inventory' | 'customers' | 'settings';
 
 export interface MedicineItem {
   id: number;
@@ -88,6 +88,33 @@ export interface SoftwareLockConfig {
   trialMaxInvoices: number;
 }
 
+export type TextAlignment = 'left' | 'center' | 'right';
+
+export interface InvoiceElementConfig {
+  text: string;
+  fontSize: number;
+  bold: boolean;
+  align: TextAlignment;
+}
+
+export interface InvoiceSettings {
+  defaultPrinter: string;
+  companyTitle: InvoiceElementConfig;
+  companyAddress: InvoiceElementConfig;
+  companyPhones: InvoiceElementConfig;
+  companyLicenseNo: InvoiceElementConfig;
+  customerBlock: InvoiceElementConfig;
+  invoiceDetailsLabels: InvoiceElementConfig;
+  tableHeadings: InvoiceElementConfig;
+  tableRows: InvoiceElementConfig;
+  subtotalTotalLabels: InvoiceElementConfig;
+  signatureText: InvoiceElementConfig;
+  warrantyHeading: InvoiceElementConfig;
+  warrantyBody: InvoiceElementConfig;
+  noteLine: InvoiceElementConfig;
+  footerText: InvoiceElementConfig;
+}
+
 export interface PharmacyDatabase {
   version: number;
   items: MedicineItem[];
@@ -98,6 +125,7 @@ export interface PharmacyDatabase {
   nextPurchaseInvoiceNo: number;
   lockConfig?: SoftwareLockConfig;
   moduleAccess?: ModuleAccessConfig;
+  invoiceSettings?: InvoiceSettings;
 }
 
 export interface PrinterInfo {

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Building2,
+  Eye,
   FileDown,
   Plus,
   Printer,
@@ -279,14 +280,14 @@ export const SaleScreen: React.FC<SaleScreenProps> = ({
     [lines]
   );
 
-  const handleSaveAndExport = (mode: 'print' | 'pdf') => {
+  const buildInvoicePayload = (): SaleInvoice | null => {
     if (!selectedCustomer) {
       onToast('Please select or add a Customer Company first.', 'error');
-      return;
+      return null;
     }
     if (lines.length === 0) {
       onToast('Please add at least one medicine to the bill.', 'error');
-      return;
+      return null;
     }
 
     const parsedInvoiceNo = Math.floor(Number(invoiceNoInput));
@@ -301,7 +302,7 @@ export const SaleScreen: React.FC<SaleScreenProps> = ({
     const pad2 = (n: number) => String(n).padStart(2, '0');
     const formattedDateTime = `${mm}/${dd}/${yyyy} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
 
-    const invoice: SaleInvoice = {
+    return {
       invoiceNo: finalInvoiceNo,
       date: chosenDate,
       dateTime: formattedDateTime,
@@ -312,6 +313,17 @@ export const SaleScreen: React.FC<SaleScreenProps> = ({
       totalPcs,
       grandTotal,
     };
+  };
+
+  const handleManualPreview = () => {
+    const draftInvoice = buildInvoicePayload();
+    if (!draftInvoice) return;
+    onOpenInvoicePreview(draftInvoice);
+  };
+
+  const handleSaveAndExport = (mode: 'print' | 'pdf') => {
+    const invoice = buildInvoicePayload();
+    if (!invoice) return;
 
     onSaveInvoice(invoice, mode);
 
@@ -758,7 +770,16 @@ export const SaleScreen: React.FC<SaleScreenProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleManualPreview}
+                  className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F8FAFC] text-slate-600 border border-[#DBEAFE] font-semibold text-xs transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  title="Inspect invoice before saving"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Preview</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => handleSaveAndExport('pdf')}
@@ -773,7 +794,7 @@ export const SaleScreen: React.FC<SaleScreenProps> = ({
                   className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] hover:brightness-105 text-white font-bold text-sm shadow-md transition flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
-                  <span>Save &amp; Print Invoice</span>
+                  <span>Save &amp; Print</span>
                 </button>
               </div>
             </div>

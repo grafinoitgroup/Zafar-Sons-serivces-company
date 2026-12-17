@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import {
   Customer,
+  InvoiceSettings,
   MedicineItem,
   ModuleAccessConfig,
   PharmacyDatabase,
@@ -11,6 +12,7 @@ import {
   SoftwareLockConfig,
 } from './types';
 import {
+  getDefaultInvoiceSettings,
   getDefaultLockConfig,
   getDefaultModuleAccess,
   getInitialDatabase,
@@ -25,7 +27,8 @@ import { PurchaseScreen } from './components/PurchaseScreen';
 import { ItemsScreen } from './components/ItemsScreen';
 import { InventoryScreen } from './components/InventoryScreen';
 import { CustomersScreen } from './components/CustomersScreen';
-import { InvoicePreviewModal } from './components/InvoicePreviewModal';
+import { SettingsScreen } from './components/SettingsScreen';
+import { InvoicePreviewModal, InvoiceSheet } from './components/InvoicePreviewModal';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import {
   DeveloperControlCenter,
@@ -44,6 +47,7 @@ export default function App() {
   const [hydrated, setHydrated] = useState(false);
   const [activeScreen, setActiveScreen] = useState<ScreenId>('home');
   const [previewInvoice, setPreviewInvoice] = useState<SaleInvoice | null>(null);
+  const [directPrintInvoice, setDirectPrintInvoice] = useState<SaleInvoice | null>(null);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [devLoginOpen, setDevLoginOpen] = useState(false);
   const [devSessionActive, setDevSessionActive] = useState(false);
@@ -82,12 +86,15 @@ export default function App() {
 
   const moduleAccess = db.moduleAccess || getDefaultModuleAccess();
   const lockConfig = db.lockConfig || getDefaultLockConfig();
+  const invoiceSettings = db.invoiceSettings || getDefaultInvoiceSettings();
   const isLocked = isSoftwareCurrentlyLocked(lockConfig, db.invoices.length);
+  const activePrintInvoice = previewInvoice || directPrintInvoice;
 
   // If currently viewing a module that gets disabled, return to Home
   useEffect(() => {
     if (
       activeScreen !== 'home' &&
+      activeScreen !== 'settings' &&
       moduleAccess[activeScreen as keyof ModuleAccessConfig] === false
     ) {
       setActiveScreen('home');
@@ -97,6 +104,7 @@ export default function App() {
   const handleOpenScreen = (screen: ScreenId) => {
     if (
       screen !== 'home' &&
+      screen !== 'settings' &&
       moduleAccess[screen as keyof ModuleAccessConfig] === false
     ) {
       showToast('Module restricted by Grafino Studio', 'error');
@@ -248,16 +256,18 @@ export default function App() {
       return;
     }
 
-    setPreviewInvoice(invoice);
+    setDirectPrintInvoice(invoice);
 
     if (mode === 'print') {
       setTimeout(async () => {
         if (window.electronAPI?.printInvoice) {
           const res = await window.electronAPI.printInvoice({
-            useSystemDialog: true,
+            deviceName: invoiceSettings.defaultPrinter,
+            useSystemDialog: !invoiceSettings.defaultPrinter,
           });
-          if (
-            !res.success &&
+          if (res.success) {
+            showToast(`Invoice #${invoice.invoiceNo} sent to printer.`);
+          } else if (
             res.error &&
             !res.error.toLowerCase().includes('cancel')
           ) {
@@ -266,7 +276,7 @@ export default function App() {
         } else {
           window.print();
         }
-      }, 300);
+      }, 150);
     } else if (mode === 'pdf') {
       setTimeout(async () => {
         if (window.electronAPI?.saveInvoicePdf) {
@@ -284,7 +294,7 @@ export default function App() {
           );
           window.print();
         }
-      }, 300);
+      }, 150);
     }
   };
 
@@ -355,6 +365,13 @@ export default function App() {
     }));
   };
 
+  const handleSaveInvoiceSettings = (nextSettings: InvoiceSettings) => {
+    setDb((prev) => ({
+      ...prev,
+      invoiceSettings: nextSettings,
+    }));
+  };
+
   const handleFactoryReset = () => {
     setDb((prev) => ({
       version: 1,
@@ -366,6 +383,7 @@ export default function App() {
       nextPurchaseInvoiceNo: 1,
       lockConfig: prev.lockConfig || getDefaultLockConfig(),
       moduleAccess: prev.moduleAccess || getDefaultModuleAccess(),
+      invoiceSettings: prev.invoiceSettings || getDefaultInvoiceSettings(),
     }));
     setActiveScreen('home');
     showToast('All application data cleared.');
@@ -409,7 +427,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] print:bg-white print:min-h-0">
       <Header
         activeScreen={activeScreen}
         backupEnabled={moduleAccess.backupRestore !== false}
@@ -481,6 +499,14 @@ export default function App() {
             onToast={showToast}
           />
         )}
+
+        {activeScreen === 'settings' && (
+          <SettingsScreen
+            invoiceSettings={invoiceSettings}
+            onSaveSettings={handleSaveInvoiceSettings}
+            onToast={showToast}
+          />
+        )}
       </main>
 
       {isLocked && (
@@ -502,10 +528,22 @@ export default function App() {
 
       <InvoicePreviewModal
         invoice={previewInvoice}
+        invoiceSettings={invoiceSettings}
         printPdfEnabled={moduleAccess.printPdf !== false}
         onClose={() => setPreviewInvoice(null)}
         onToast={showToast}
       />
+
+      {/* Dedicated Unclipped A4 Print Portal (for Direct Print, Direct PDF & Preview Print) */}
+      {activePrintInvoice && (
+        <div id="print-only-sheet" className="hidden invoice-print-wrapper">
+          <InvoiceSheet
+            invoice={activePrintInvoice}
+            settings={invoiceSettings}
+            forPrint
+          />
+        </div>
+      )}
 
       <BackupRestoreModal
         open={backupModalOpen}

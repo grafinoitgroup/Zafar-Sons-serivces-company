@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   Lock,
   Pill,
+  Settings,
   Truck,
 } from 'lucide-react';
 import { ModuleAccessConfig, ScreenId } from '../types';
@@ -66,6 +67,14 @@ const MODULES: ModuleCardConfig[] = [
     actionLabel: 'Manage Customers',
     icon: <Building2 className="w-6 h-6" />,
   },
+  {
+    id: 'settings',
+    kicker: 'Module 6',
+    title: 'Settings',
+    subtitle: 'Printer & Invoice Design',
+    actionLabel: 'Configure Settings',
+    icon: <Settings className="w-6 h-6" />,
+  },
 ];
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
@@ -90,7 +99,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* 5 Big Clickable Premium Cards in a Neat Centered Grid */}
       <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {MODULES.map((mod) => {
-          const enabled = moduleAccess[mod.id] !== false;
+          const enabled =
+            mod.id === 'settings' || moduleAccess[mod.id] !== false;
 
           if (!enabled) {
             return (
