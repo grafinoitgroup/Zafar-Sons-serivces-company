@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zafar Sons Pharmacy Services — Wholesale Billing & Stock</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: '#1D4ED8',
+            brandLight: '#2563EB',
+            ice: '#F8FAFC',
+            softblue: '#EFF6FF',
+            lineblue: '#DBEAFE',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Clean Windows desktop scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F8FAFC; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Print styling: print only the A4 invoice sheet */
+    @media print {
+      body * { visibility: hidden; }
+      #printableInvoiceArea, #printableInvoiceArea * { visibility: visible; }
+      #printableInvoiceArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 16px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- =====================================================================
+       TOP WINDOWS-STYLE DESKTOP HEADER BAR
+  ====================================================================== -->
+  <header class="sticky top-0 z-30 bg-white border-b border-[#DBEAFE] shadow-xs select-none">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Left: App Logo & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="goHome()" class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1D4ED8] to-[#2563EB] flex items-center justify-center text-white shadow-sm shrink-0 hover:brightness-105 transition" title="Go to Home">
+          <i class="fa-solid fa-prescription-bottle-medical text-sm"></i>
+        </button>
+        <div class="truncate">
+          <div class="font-extrabold text-sm sm:text-base text-[#0F172A] tracking-tight leading-tight">
+            Zafar Sons Pharmacy Services
+          </div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">
+            Wholesale Distribution &bull; Windows Desktop Edition
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Home Button (visible when inside any module) + Current Date -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="headerHomeBtn" onclick="goHome()" class="hidden px-3.5 py-2 rounded-xl bg-[#EFF6FF] hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white border border-[#DBEAFE] font-bold text-xs sm:text-sm transition items-center gap-2">
+          <i class="fa-solid fa-house"></i>
+          <span>Home (All Modules)</span>
+        </button>
+
+        <div class="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F8FAFC] border border-[#DBEAFE] text-xs font-semibold text-slate-600">
+          <i class="fa-regular fa-calendar text-[#2563EB]"></i>
+          <span id="headerDateLabel"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+  ====================================================================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         SCREEN 0: HOME SCREEN (ONLY 5 BIG PREMIUM MODULE CARDS)
+    ==================================================================== -->
+    <section id="screen-home" class="screen-section min-h-[76vh] flex flex-col items-center justify-center">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[#1D4ED8] text-xs font-bold mb-3">
+          <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+          Zafar Sons Pharmacy Services
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+          Select a Module to Begin
+        </h1>
+        <p class="text-sm text-slate-500 mt-1.5">
+          Fast, clean wholesale billing, stock management, and customer records.
+        </p>
+      </div>
+
+      <!-- 5 Big Clickable Premium Cards in a Neat Centered Grid -->
+      <div class="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Card 1: Sale -->
+        <button onclick="openScreen('sale')" class="group bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#2563EB] p-7 text-left shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#1D4ED8] text-[#1D4ED8] group-hover:text-white flex items-center justify-center text-2xl transition-colors mb-5">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">Module 1</div>
+            <h2 class="text-xl font-extrabold text-[#0F172A]">Sale</h2>
+            <p class="text-sm text-slate-500 mt-1">Create Invoice &amp; Print/PDF</p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-bold text-[#1D4ED8] group-hover:translate-x-1 transition-transform">
+            Open Sale Invoice <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </div>
+        </button>
+
+        <!-- Card 2: Purchase -->
+        <button onclick="openScreen('purchase')" class="group bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#2563EB] p-7 text-left shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#1D4ED8] text-[#1D4ED8] group-hover:text-white flex items-center justify-center text-2xl transition-colors mb-5">
+              <i class="fa-solid fa-truck-ramp-box"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">Module 2</div>
+            <h2 class="text-xl font-extrabold text-[#0F172A]">Purchase</h2>
+            <p class="text-sm text-slate-500 mt-1">Stock In from M.K.B Pharma</p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-bold text-[#1D4ED8] group-hover:translate-x-1 transition-transform">
+            Add Purchase Stock <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </div>
+        </button>
+
+        <!-- Card 3: Add Items -->
+        <button onclick="openScreen('items')" class="group bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#2563EB] p-7 text-left shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#1D4ED8] text-[#1D4ED8] group-hover:text-white flex items-center justify-center text-2xl transition-colors mb-5">
+              <i class="fa-solid fa-pills"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">Module 3</div>
+            <h2 class="text-xl font-extrabold text-[#0F172A]">Add Items</h2>
+            <p class="text-sm text-slate-500 mt-1">Add Medicines &amp; Barcode</p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-bold text-[#1D4ED8] group-hover:translate-x-1 transition-transform">
+            Manage Medicines <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </div>
+        </button>
+
+        <!-- Card 4: Inventory -->
+        <button onclick="openScreen('inventory')" class="group bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#2563EB] p-7 text-left shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#1D4ED8] text-[#1D4ED8] group-hover:text-white flex items-center justify-center text-2xl transition-colors mb-5">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">Module 4</div>
+            <h2 class="text-xl font-extrabold text-[#0F172A]">Inventory</h2>
+            <p class="text-sm text-slate-500 mt-1">View Live Stock in Pcs</p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-bold text-[#1D4ED8] group-hover:translate-x-1 transition-transform">
+            Check Stock Levels <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </div>
+        </button>
+
+        <!-- Card 5: Add Customer -->
+        <button onclick="openScreen('customers')" class="group bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#2563EB] p-7 text-left shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-[#EFF6FF] group-hover:bg-[#1D4ED8] text-[#1D4ED8] group-hover:text-white flex items-center justify-center text-2xl transition-colors mb-5">
+              <i class="fa-solid fa-building-user"></i>
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2563EB] mb-1">Module 5</div>
+            <h2 class="text-xl font-extrabold text-[#0F172A]">Add Customer</h2>
+            <p class="text-sm text-slate-500 mt-1">Manage Customer Companies</p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-bold text-[#1D4ED8] group-hover:translate-x-1 transition-transform">
+            Manage Customers <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 1: SALE (CREATE INVOICE & PRINT/PDF)
+    ==================================================================== -->
+    <section id="screen-sale" class="screen-section hidden space-y-6">
+      <!-- Top Title & Tab Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Sale Invoice</h1>
+          <p class="text-sm text-slate-500">Create wholesale customer bill, enter batch &amp; expiry, and print or save PDF.</p>
+        </div>
+        <div class="inline-flex bg-white border border-[#DBEAFE] rounded-xl p-1 self-start sm:self-auto">
+          <button id="saleTabCreate" onclick="toggleSaleSubTab('create')" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white transition">
+            New Invoice
+          </button>
+          <button id="saleTabRecent" onclick="toggleSaleSubTab('recent')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-[#1D4ED8] transition">
+            Recent Invoices (<span id="recentInvoicesCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB A: CREATE NEW INVOICE -->
+      <div id="saleSubCreate" class="space-y-5">
+        <!-- Invoice Meta + Customer Search Card -->
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <!-- Simple Numeric Invoice # -->
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Invoice #</label>
+              <input id="saleInvoiceNo" type="number" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] font-extrabold text-sm cursor-not-allowed" />
+            </div>
+
+            <!-- Date -->
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Invoice Date</label>
+              <input id="saleDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+            </div>
+
+            <!-- Searchable Customer Input -->
+            <div class="md:col-span-5 relative">
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Search Customer Company *</label>
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="saleCustomerSearch" type="text" autocomplete="off" oninput="filterSaleCustomers()" onfocus="filterSaleCustomers()" placeholder="Type customer name, license, or NTN..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+              </div>
+              <!-- Dropdown Results -->
+              <div id="saleCustomerDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DBEAFE] rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- + Add New Customer Popup Trigger -->
+            <div class="md:col-span-2">
+              <button type="button" onclick="openQuickCustomerModal()" class="w-full py-2.5 px-3 rounded-xl bg-[#EFF6FF] hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white border border-[#DBEAFE] font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Add New Customer
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Customer Summary Pill -->
+          <div id="selectedCustomerPill" class="hidden p-3.5 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+              <span class="font-extrabold text-sm text-[#1D4ED8] flex items-center gap-1.5">
+                <i class="fa-solid fa-building"></i>
+                <span id="pillCustName"></span>
+              </span>
+              <span class="text-slate-600"><strong>License:</strong> <span id="pillCustLicense"></span></span>
+              <span class="text-slate-600"><strong>NTN:</strong> <span id="pillCustNtn"></span></span>
+              <span class="text-slate-600"><strong>Address:</strong> <span id="pillCustAddress"></span></span>
+            </div>
+            <button type="button" onclick="clearSelectedCustomer()" class="text-xs font-bold text-slate-400 hover:text-red-600 transition">
+              Change
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Medicine / Item Row Card -->
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-3.5 flex items-center gap-2">
+            <i class="fa-solid fa-cart-plus"></i> Add Medicine to Bill (in Pcs)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <!-- Searchable Medicine / Barcode -->
+            <div class="lg:col-span-4 relative">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Search Medicine or Barcode</label>
+              <input id="saleItemSearch" type="text" autocomplete="off" oninput="filterSaleItems()" onfocus="filterSaleItems()" placeholder="Type medicine name or scan barcode..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+              <div id="saleItemDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DBEAFE] rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Qty (Pcs) -->
+            <div class="lg:col-span-1">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Qty (Pcs)</label>
+              <input id="saleItemQty" type="number" min="1" value="10" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-bold text-center" />
+            </div>
+
+            <!-- Manual Batch # -->
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Batch No. (Manual)</label>
+              <input id="saleItemBatch" type="text" placeholder="e.g. B-402" class="w-full px-3 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+            </div>
+
+            <!-- Expiry Date -->
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Expiry (MM/YYYY)</label>
+              <input id="saleItemExpiry" type="month" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+            </div>
+
+            <!-- Sale Rate -->
+            <div class="lg:col-span-1">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rate</label>
+              <input id="saleItemRate" type="number" min="0" step="0.5" placeholder="0" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold text-right" />
+            </div>
+
+            <!-- Add to Bill Button -->
+            <div class="lg:col-span-2">
+              <button type="button" onclick="addSaleLineItem()" class="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Add to Bill
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Invoice Items Table + Totals -->
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold uppercase tracking-wider border-b border-[#DBEAFE]">
+                  <th class="py-3 px-4">#</th>
+                  <th class="py-3 px-4">Medicine Name</th>
+                  <th class="py-3 px-4">Batch No.</th>
+                  <th class="py-3 px-4">Expiry</th>
+                  <th class="py-3 px-4 text-center">Qty (Pcs)</th>
+                  <th class="py-3 px-4 text-right">Rate (PKR)</th>
+                  <th class="py-3 px-4 text-right">Amount (PKR)</th>
+                  <th class="py-3 px-4 text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="saleItemsTbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+
+          <!-- Footer Totals & Action Buttons -->
+          <div class="p-5 bg-[#F8FAFC] border-t border-[#DBEAFE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-6">
+              <div>
+                <div class="text-xs font-semibold text-slate-500">Total Quantity</div>
+                <div id="saleTotalPcs" class="text-lg font-extrabold text-[#0F172A]">0 Pcs</div>
+              </div>
+              <div class="h-8 w-px bg-[#DBEAFE] hidden sm:block"></div>
+              <div>
+                <div class="text-xs font-semibold text-slate-500">Subtotal</div>
+                <div id="saleSubtotal" class="text-lg font-bold text-slate-700">PKR 0</div>
+              </div>
+              <div class="h-8 w-px bg-[#DBEAFE] hidden sm:block"></div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">Grand Total</div>
+                <div id="saleGrandTotal" class="text-2xl font-extrabold text-[#1D4ED8]">PKR 0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="saveAndOpenInvoice('pdf')" class="px-5 py-3 rounded-xl bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#DBEAFE] font-bold text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> Save as PDF / Preview
+              </button>
+              <button type="button" onclick="saveAndOpenInvoice('print')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] hover:brightness-105 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> Save &amp; Print Invoice
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB B: RECENT INVOICES -->
+      <div id="saleSubRecent" class="hidden bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#DBEAFE] flex items-center justify-between">
+          <h2 class="text-base font-bold text-[#0F172A]">Saved Sale Invoices</h2>
+          <span class="text-xs text-slate-500">Click View / Print to re-open any bill</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold uppercase tracking-wider border-b border-[#DBEAFE]">
+                <th class="py-3 px-5">Invoice #</th>
+                <th class="py-3 px-5">Date</th>
+                <th class="py-3 px-5">Customer Company</th>
+                <th class="py-3 px-5 text-center">Total Pcs</th>
+                <th class="py-3 px-5 text-right">Grand Total</th>
+                <th class="py-3 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recentInvoicesTbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 2: PURCHASE (STOCK IN FROM PHARMA COMPANY)
+    ==================================================================== -->
+    <section id="screen-purchase" class="screen-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Purchase (Stock In)</h1>
+        <p class="text-sm text-slate-500">Record incoming medicine stock from M.K.B Pharma or any supplier in Pcs.</p>
+      </div>
+
+      <!-- Purchase Meta Card -->
+      <div class="bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Purchase #</label>
+            <input id="purchInvoiceNo" type="number" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] font-extrabold text-sm cursor-not-allowed" />
+          </div>
+          <div class="md:col-span-7">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Supplier / Pharma Company *</label>
+            <input id="purchSupplier" type="text" value="M.K.B Pharma, Hayatabad, Peshawar" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Purchase Date</label>
+            <input id="purchDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Purchase Item Row -->
+      <div class="bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-3.5 flex items-center gap-2">
+          <i class="fa-solid fa-boxes-packing"></i> Add Medicine to Purchase Bill
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          <!-- Search Item by Name or Barcode -->
+          <div class="lg:col-span-4 relative">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Search Item (Name or Barcode)</label>
+            <input id="purchItemSearch" type="text" autocomplete="off" oninput="filterPurchaseItems()" onfocus="filterPurchaseItems()" placeholder="Type medicine name or barcode..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+            <div id="purchItemDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DBEAFE] rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+
+          <div class="lg:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Qty (Pcs)</label>
+            <input id="purchItemQty" type="number" min="1" value="100" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-bold text-center" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Batch No. (Manual)</label>
+            <input id="purchItemBatch" type="text" placeholder="e.g. B-9901" class="w-full px-3 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-medium" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Expiry Date</label>
+            <input id="purchItemExpiry" type="month" value="2028-06" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+          </div>
+
+          <div class="lg:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Rate</label>
+            <input id="purchItemRate" type="number" min="0" step="0.5" placeholder="0" class="w-full px-2.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold text-right" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <button type="button" onclick="addPurchaseLineItem()" class="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Add Item
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Purchase Bill Table -->
+      <div class="bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold uppercase tracking-wider border-b border-[#DBEAFE]">
+                <th class="py-3 px-4">#</th>
+                <th class="py-3 px-4">Medicine Name</th>
+                <th class="py-3 px-4">Batch No.</th>
+                <th class="py-3 px-4">Expiry</th>
+                <th class="py-3 px-4 text-center">Qty (Pcs)</th>
+                <th class="py-3 px-4 text-right">Purchase Rate</th>
+                <th class="py-3 px-4 text-right">Total (PKR)</th>
+                <th class="py-3 px-4 text-center">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="purchItemsTbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="p-5 bg-[#F8FAFC] border-t border-[#DBEAFE] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">Purchase Grand Total</div>
+            <div id="purchGrandTotal" class="text-2xl font-extrabold text-[#1D4ED8]">PKR 0</div>
+          </div>
+          <button type="button" onclick="savePurchaseBill()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] hover:brightness-105 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check"></i> Save Purchase &amp; Update Stock
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 3: ADD ITEMS (ADD MEDICINES & BARCODE)
+    ==================================================================== -->
+    <section id="screen-items" class="screen-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Add Items (Medicines)</h1>
+        <p class="text-sm text-slate-500">Register medicines with barcode and default Pcs rates for fast billing.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Form Card -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs">
+          <h2 id="itemFormTitle" class="text-sm font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-pills"></i> Add New Medicine
+          </h2>
+          <form id="itemForm" onsubmit="saveItemForm(event)" class="space-y-4">
+            <input type="hidden" id="editItemId" value="" />
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Item / Medicine Name *</label>
+              <input id="itemNameInput" type="text" required placeholder="e.g., Panadol 500mg" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Barcode (Optional)</label>
+              <div class="relative">
+                <i class="fa-solid fa-barcode absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="itemBarcodeInput" type="text" placeholder="Scan or type barcode..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Unit</label>
+              <input type="text" value="Pcs" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#1D4ED8] font-bold text-sm cursor-not-allowed" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Purchase Rate (PKR)</label>
+                <input id="itemPurchRateInput" type="number" min="0" step="0.5" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Sale Rate (PKR)</label>
+                <input id="itemSaleRateInput" type="number" min="0" step="0.5" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="submit" id="itemFormSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] hover:brightness-105 text-white font-bold text-sm shadow-sm transition">
+                Save Medicine
+              </button>
+              <button type="button" id="itemFormCancelBtn" onclick="resetItemForm()" class="hidden px-4 py-2.5 rounded-xl border border-[#DBEAFE] text-slate-600 font-semibold text-sm hover:bg-slate-50">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Searchable Items Table -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+          <div class="p-4 border-b border-[#DBEAFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:max-w-xs">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="itemsTableSearch" oninput="renderItemsTable()" type="text" placeholder="Search item name or barcode..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-xs font-medium" />
+            </div>
+            <span class="text-xs font-bold text-[#1D4ED8]"><span id="itemsTotalCount">0</span> Medicines</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold uppercase tracking-wider border-b border-[#DBEAFE]">
+                  <th class="py-3 px-4">Medicine Name</th>
+                  <th class="py-3 px-4">Barcode</th>
+                  <th class="py-3 px-4 text-right">Purch. Rate</th>
+                  <th class="py-3 px-4 text-right">Sale Rate</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 4: INVENTORY (VIEW LIVE STOCK IN PCS)
+    ==================================================================== -->
+    <section id="screen-inventory" class="screen-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Live Inventory</h1>
+        <p class="text-sm text-slate-500">Real-time medicine stock in Pcs, automatically updated by Purchases and Sales.</p>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] border-l-4 border-l-[#1D4ED8] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Items</div>
+          <div id="invTotalItems" class="text-2xl font-extrabold text-[#0F172A] mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] border-l-4 border-l-[#2563EB] p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pcs in Stock</div>
+          <div id="invTotalPcs" class="text-2xl font-extrabold text-[#1D4ED8] mt-1">0 Pcs</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#DBEAFE] border-l-4 border-l-amber-500 p-4 shadow-xs">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Low Stock Alerts</div>
+          <div id="invLowStock" class="text-2xl font-extrabold text-amber-600 mt-1">0 Items</div>
+        </div>
+      </div>
+
+      <!-- Search + Inventory Table -->
+      <div class="bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+        <div class="p-4 border-b border-[#DBEAFE]">
+          <div class="relative w-full sm:max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="inventorySearch" oninput="renderInventoryTable()" type="text" placeholder="Search by Medicine Name or Barcode..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#1D4ED8] text-white text-xs font-bold uppercase tracking-wider">
+                <th class="py-3.5 px-4">Item Name</th>
+                <th class="py-3.5 px-4">Barcode</th>
+                <th class="py-3.5 px-4">Latest Batch</th>
+                <th class="py-3.5 px-4">Expiry</th>
+                <th class="py-3.5 px-4 text-center">Available Stock</th>
+                <th class="py-3.5 px-4 text-right">Purch. Rate</th>
+                <th class="py-3.5 px-4 text-right">Sale Rate</th>
+                <th class="py-3.5 px-4 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 5: ADD CUSTOMER (MANAGE CUSTOMER COMPANIES)
+    ==================================================================== -->
+    <section id="screen-customers" class="screen-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">Add Customer</h1>
+        <p class="text-sm text-slate-500">Save customer companies with License No., Address, and NTN for instant invoice selection.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Add Customer Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DBEAFE] p-5 shadow-xs">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-building-user"></i> New Customer Company
+          </h2>
+          <form id="customerForm" onsubmit="saveCustomerForm(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Customer / Company Name *</label>
+              <input id="custNameInput" type="text" required placeholder="e.g., Al-Shifa Medical Store" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">License No. *</label>
+              <input id="custLicenseInput" type="text" required placeholder="e.g., DL-PES-4421" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Address *</label>
+              <input id="custAddressInput" type="text" required placeholder="e.g., Dabgari Gardens, Peshawar" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">NTN</label>
+              <input id="custNtnInput" type="text" placeholder="e.g., 42101-8891234-1" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] hover:brightness-105 text-white font-bold text-sm shadow-sm transition">
+              Save Customer
+            </button>
+          </form>
+        </div>
+
+        <!-- Searchable Customers Table -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DBEAFE] shadow-xs overflow-hidden">
+          <div class="p-4 border-b border-[#DBEAFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:max-w-xs">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="customersTableSearch" oninput="renderCustomersTable()" type="text" placeholder="Search customer, license, or NTN..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-xs font-medium" />
+            </div>
+            <span class="text-xs font-bold text-[#1D4ED8]"><span id="customersTotalCount">0</span> Customers</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold uppercase tracking-wider border-b border-[#DBEAFE]">
+                  <th class="py-3 px-4">Company Name</th>
+                  <th class="py-3 px-4">License No.</th>
+                  <th class="py-3 px-4">NTN</th>
+                  <th class="py-3 px-4">Address</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       POPUP MODAL 1: QUICK ADD NEW CUSTOMER (ON SALE SCREEN)
+  ====================================================================== -->
+  <div id="quickCustomerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl border border-[#DBEAFE] shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-[#EFF6FF] border-b border-[#DBEAFE] flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1D4ED8] flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i> Add New Customer
+        </h3>
+        <button onclick="closeQuickCustomerModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="quickCustomerForm" onsubmit="submitQuickCustomer(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Customer / Company Name *</label>
+          <input id="qCustName" type="text" required placeholder="e.g., Khyber Pharmacy" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">License No. *</label>
+          <input id="qCustLicense" type="text" required placeholder="e.g., DL-PES-5590" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Address *</label>
+          <input id="qCustAddress" type="text" required placeholder="e.g., Saddar Road, Peshawar" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">NTN</label>
+          <input id="qCustNtn" type="text" placeholder="e.g., 17301-4455667-1" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 focus:border-[#2563EB] text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeQuickCustomerModal()" class="px-4 py-2.5 rounded-xl border border-[#DBEAFE] text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-sm shadow-sm">Save &amp; Select</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POPUP MODAL 2: A4 PRINTABLE INVOICE PREVIEW
+  ====================================================================== -->
+  <div id="invoicePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-[#F8FAFC] rounded-2xl border border-[#DBEAFE] shadow-2xl w-full max-w-3xl my-auto overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Top Action Bar -->
+      <div class="no-print px-5 py-3.5 bg-white border-b border-[#DBEAFE] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+          <i class="fa-solid fa-file-invoice text-[#1D4ED8]"></i>
+          <span>A4 Invoice Preview</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i> Print Invoice
+          </button>
+          <button onclick="downloadPdfTrigger()" class="px-4 py-2 rounded-xl bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#DBEAFE] font-bold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </button>
+          <button onclick="closeInvoicePreviewModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable A4 Sheet -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div id="printableInvoiceArea" class="bg-white rounded-xl border border-[#DBEAFE] shadow-sm p-6 sm:p-8 text-[#0F172A]">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-[#1D4ED8]">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#2563EB] mb-1">Wholesale Medicine Distributor</div>
+              <h2 class="text-2xl font-extrabold text-[#1D4ED8] tracking-tight">ZAFAR SONS PHARMACY SERVICES</h2>
+              <p class="text-xs text-slate-500 mt-1">Quality Pharmaceutical Distribution &amp; Supply</p>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-base font-extrabold uppercase tracking-wide text-[#0F172A]">Sale Invoice</div>
+              <div class="text-xs text-slate-600 mt-1">Invoice #: <strong id="prevInvNo" class="text-[#1D4ED8] text-sm">1001</strong></div>
+              <div class="text-xs text-slate-600 mt-0.5">Date: <strong id="prevInvDate"></strong></div>
+            </div>
+          </div>
+
+          <!-- Customer Info -->
+          <div class="mt-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#DBEAFE] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Customer Company</div>
+              <div id="prevCustName" class="text-sm font-extrabold text-[#0F172A] mt-0.5"></div>
+              <div id="prevCustAddress" class="text-slate-600 mt-0.5"></div>
+            </div>
+            <div class="sm:text-right space-y-0.5">
+              <div><span class="text-slate-400 font-semibold">License No:</span> <strong id="prevCustLicense" class="text-[#0F172A]"></strong></div>
+              <div><span class="text-slate-400 font-semibold">NTN:</span> <strong id="prevCustNtn" class="text-[#0F172A]"></strong></div>
+            </div>
+          </div>
+
+          <!-- Items Table -->
+          <div class="mt-5 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#1D4ED8] text-white uppercase tracking-wider">
+                  <th class="py-2.5 px-3 rounded-tl-lg">#</th>
+                  <th class="py-2.5 px-3">Medicine Name</th>
+                  <th class="py-2.5 px-3">Batch No.</th>
+                  <th class="py-2.5 px-3">Expiry</th>
+                  <th class="py-2.5 px-3 text-center">Qty (Pcs)</th>
+                  <th class="py-2.5 px-3 text-right">Rate</th>
+                  <th class="py-2.5 px-3 text-right rounded-tr-lg">Amount (PKR)</th>
+                </tr>
+              </thead>
+              <tbody id="prevItemsTbody" class="divide-y divide-[#DBEAFE]"></tbody>
+            </table>
+          </div>
+
+          <!-- Grand Total -->
+          <div class="mt-5 flex justify-end">
+            <div class="w-full sm:w-72 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Total Quantity:</span>
+                <strong id="prevTotalPcs">0 Pcs</strong>
+              </div>
+              <div class="flex justify-between items-center p-3 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-sm font-extrabold text-[#1D4ED8]">
+                <span>GRAND TOTAL</span>
+                <span id="prevGrandTotal">PKR 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signatures -->
+          <div class="mt-12 pt-6 grid grid-cols-2 gap-8 text-xs text-slate-500">
+            <div class="text-center border-t border-slate-300 pt-2 font-semibold text-[#0F172A]">Receiver's Signature</div>
+            <div class="text-center border-t border-slate-300 pt-2 font-semibold text-[#1D4ED8]">For Zafar Sons Pharmacy Services</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+  ====================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+  ====================================================================== -->
+  <script>
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    // ---------------------------------------------------------------------
+    // 1. LIVE IN-MEMORY DATABASE (PRE-POPULATED FOR IMMEDIATE TESTING)
+    // ---------------------------------------------------------------------
+    let items = [
+      { id: 1, name: 'Panadol 500mg', barcode: '8964000100112', unit: 'Pcs', purchaseRate: 210, saleRate: 240, stock: 450, batch: 'B-9104', expiry: '2028-11' },
+      { id: 2, name: 'Augmentin 625mg', barcode: '8964000100228', unit: 'Pcs', purchaseRate: 320, saleRate: 365, stock: 220, batch: 'B-8421', expiry: '2028-05' },
+      { id: 3, name: 'Risek 40mg', barcode: '8964000100334', unit: 'Pcs', purchaseRate: 360, saleRate: 410, stock: 35, batch: 'B-7712', expiry: '2027-09' },
+      { id: 4, name: 'Arinac Forte', barcode: '8964000100440', unit: 'Pcs', purchaseRate: 230, saleRate: 265, stock: 310, batch: 'B-8890', expiry: '2028-08' },
+      { id: 5, name: 'Calpol Syrup', barcode: '8964000100556', unit: 'Pcs', purchaseRate: 145, saleRate: 175, stock: 18, batch: 'B-6120', expiry: '2027-12' },
+    ];
+
+    let customers = [
+      { id: 1, name: 'Al-Shifa Medical Store', license: 'DL-PES-4421', address: 'Dabgari Gardens, Peshawar', ntn: '42101-8891234-1' },
+      { id: 2, name: 'Khyber Care Pharmacy', license: 'DL-PES-7782', address: 'Phase 3, Hayatabad, Peshawar', ntn: '17301-5543219-3' },
+      { id: 3, name: 'Rehman Medicine Center', license: 'DL-CHR-1109', address: 'Main Bazar, Charsadda', ntn: '17101-3321987-5' },
+    ];
+
+    let nextSaleInvoiceNo = 1001;
+    let nextPurchaseInvoiceNo = 1;
+
+    let savedInvoices = [];
+    let currentSaleCustomerId = null;
+    let currentSaleSelectedItemId = null;
+    let currentSaleLines = [];
+
+    let currentPurchSelectedItemId = null;
+    let currentPurchLines = [];
+
+    // ---------------------------------------------------------------------
+    // 2. HELPERS
+    // ---------------------------------------------------------------------
+    function formatPKR(val) {
+      return 'PKR ' + Number(val || 0).toLocaleString('en-PK', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const icon = type === 'error' ? 'fa-circle-exclamation text-red-500' : 'fa-circle-check text-[#2563EB]';
+      el.className = 'pointer-events-auto flex items-center gap-3 bg-white border border-[#DBEAFE] shadow-lg rounded-xl px-4 py-3 text-sm font-semibold text-[#0F172A] transition-all duration-300';
+      el.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // Close dropdowns on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#saleCustomerSearch') && !e.target.closest('#saleCustomerDropdown')) {
+        document.getElementById('saleCustomerDropdown').classList.add('hidden');
+      }
+      if (!e.target.closest('#saleItemSearch') && !e.target.closest('#saleItemDropdown')) {
+        document.getElementById('saleItemDropdown').classList.add('hidden');
+      }
+      if (!e.target.closest('#purchItemSearch') && !e.target.closest('#purchItemDropdown')) {
+        document.getElementById('purchItemDropdown').classList.add('hidden');
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // 3. NAVIGATION (HOME & 5 MODULES)
+    // ---------------------------------------------------------------------
+    function goHome() {
+      document.querySelectorAll('.screen-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('screen-home').classList.remove('hidden');
+      const homeBtn = document.getElementById('headerHomeBtn');
+      homeBtn.classList.add('hidden');
+      homeBtn.classList.remove('inline-flex');
+    }
+
+    function openScreen(name) {
+      document.querySelectorAll('.screen-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`screen-${name}`).classList.remove('hidden');
+      const homeBtn = document.getElementById('headerHomeBtn');
+      homeBtn.classList.remove('hidden');
+      homeBtn.classList.add('inline-flex');
+
+      if (name === 'sale') initSaleScreen();
+      if (name === 'purchase') initPurchaseScreen();
+      if (name === 'items') renderItemsTable();
+      if (name === 'inventory') renderInventoryTable();
+      if (name === 'customers') renderCustomersTable();
+    }
+
+    // ---------------------------------------------------------------------
+    // 4. SALE SCREEN LOGIC
+    // ---------------------------------------------------------------------
+    function initSaleScreen() {
+      document.getElementById('saleInvoiceNo').value = nextSaleInvoiceNo;
+      if (!document.getElementById('saleDate').value) {
+        document.getElementById('saleDate').value = todayISO;
+      }
+      document.getElementById('recentInvoicesCount').textContent = savedInvoices.length;
+      renderSaleLines();
+      renderRecentInvoices();
+    }
+
+    function toggleSaleSubTab(tab) {
+      const createBtn = document.getElementById('saleTabCreate');
+      const recentBtn = document.getElementById('saleTabRecent');
+      const createDiv = document.getElementById('saleSubCreate');
+      const recentDiv = document.getElementById('saleSubRecent');
+
+      if (tab === 'create') {
+        createBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white transition';
+        recentBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-[#1D4ED8] transition';
+        createDiv.classList.remove('hidden');
+        recentDiv.classList.add('hidden');
+      } else {
+        recentBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white transition';
+        createBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-[#1D4ED8] transition';
+        recentDiv.classList.remove('hidden');
+        createDiv.classList.add('hidden');
+        renderRecentInvoices();
+      }
+    }
+
+    // Searchable Customer Dropdown
+    function filterSaleCustomers() {
+      const q = (document.getElementById('saleCustomerSearch').value || '').toLowerCase();
+      const dd = document.getElementById('saleCustomerDropdown');
+      const matches = customers.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.license.toLowerCase().includes(q) ||
+        (c.ntn || '').toLowerCase().includes(q)
+      );
+
+      dd.innerHTML = '';
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No customer found. Click "+ Add New Customer".</div>`;
+      } else {
+        matches.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-[#EFF6FF] transition block';
+          btn.innerHTML = `
+            <div class="text-sm font-bold text-[#0F172A]">${c.name}</div>
+            <div class="text-[11px] text-slate-500">Lic: ${c.license} &bull; NTN: ${c.ntn || '—'} &bull; ${c.address}</div>
+          `;
+          btn.onclick = () => selectSaleCustomer(c.id);
+          dd.appendChild(btn);
+        });
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function selectSaleCustomer(custId) {
+      const c = customers.find(x => x.id === custId);
+      if (!c) return;
+      currentSaleCustomerId = c.id;
+      document.getElementById('saleCustomerSearch').value = c.name;
+      document.getElementById('saleCustomerDropdown').classList.add('hidden');
+
+      document.getElementById('pillCustName').textContent = c.name;
+      document.getElementById('pillCustLicense').textContent = c.license;
+      document.getElementById('pillCustNtn').textContent = c.ntn || '—';
+      document.getElementById('pillCustAddress').textContent = c.address;
+      document.getElementById('selectedCustomerPill').classList.remove('hidden');
+    }
+
+    function clearSelectedCustomer() {
+      currentSaleCustomerId = null;
+      document.getElementById('saleCustomerSearch').value = '';
+      document.getElementById('selectedCustomerPill').classList.add('hidden');
+      document.getElementById('saleCustomerSearch').focus();
+    }
+
+    // Quick Add Customer Modal (inside Sale screen)
+    function openQuickCustomerModal() {
+      document.getElementById('quickCustomerModal').classList.remove('hidden');
+      document.getElementById('quickCustomerModal').classList.add('flex');
+      document.getElementById('qCustName').focus();
+    }
+
+    function closeQuickCustomerModal() {
+      document.getElementById('quickCustomerModal').classList.add('hidden');
+      document.getElementById('quickCustomerModal').classList.remove('flex');
+    }
+
+    function submitQuickCustomer(e) {
+      e.preventDefault();
+      const newCust = {
+        id: Date.now(),
+        name: document.getElementById('qCustName').value.trim(),
+        license: document.getElementById('qCustLicense').value.trim(),
+        address: document.getElementById('qCustAddress').value.trim(),
+        ntn: document.getElementById('qCustNtn').value.trim() || '—',
+      };
+      customers.unshift(newCust);
+      document.getElementById('quickCustomerForm').reset();
+      closeQuickCustomerModal();
+      selectSaleCustomer(newCust.id);
+      showToast(`Customer "${newCust.name}" added & selected!`);
+    }
+
+    // Searchable Medicine Dropdown (Sale)
+    function filterSaleItems() {
+      const q = (document.getElementById('saleItemSearch').value || '').toLowerCase();
+      const dd = document.getElementById('saleItemDropdown');
+      const matches = items.filter(i =>
+        i.name.toLowerCase().includes(q) ||
+        (i.barcode || '').toLowerCase().includes(q)
+      );
+
+      dd.innerHTML = '';
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No medicine found. Add it in "Add Items".</div>`;
+      } else {
+        matches.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-[#EFF6FF] transition flex items-center justify-between gap-2';
+          btn.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-[#0F172A]">${item.name}</div>
+              <div class="text-[11px] text-slate-500">Barcode: ${item.barcode || '—'} &bull; Batch: ${item.batch || '—'}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${item.stock > 0 ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'bg-red-50 text-red-600'}">
+              ${item.stock} Pcs
+            </span>
+          `;
+          btn.onclick = () => selectSaleItem(item.id);
+          dd.appendChild(btn);
+        });
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function selectSaleItem(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      currentSaleSelectedItemId = item.id;
+      document.getElementById('saleItemSearch').value = item.name;
+      document.getElementById('saleItemBatch').value = item.batch || '';
+      document.getElementById('saleItemExpiry').value = item.expiry || '';
+      document.getElementById('saleItemRate').value = item.saleRate;
+      document.getElementById('saleItemDropdown').classList.add('hidden');
+      document.getElementById('saleItemQty').focus();
+    }
+
+    function addSaleLineItem() {
+      const item = items.find(i => i.id === currentSaleSelectedItemId);
+      if (!item) {
+        showToast('Please search and select a medicine first.', 'error');
+        return;
+      }
+      const qty = Number(document.getElementById('saleItemQty').value);
+      const batch = document.getElementById('saleItemBatch').value.trim() || '—';
+      const expiry = document.getElementById('saleItemExpiry').value || '—';
+      const rate = Number(document.getElementById('saleItemRate').value);
+
+      if (!qty || qty <= 0) {
+        showToast('Enter a valid quantity in Pcs.', 'error');
+        return;
+      }
+
+      const alreadyInBill = currentSaleLines
+        .filter(l => l.itemId === item.id)
+        .reduce((s, l) => s + l.qty, 0);
+
+      if (qty + alreadyInBill > item.stock) {
+        showToast(`Insufficient stock! Only ${item.stock - alreadyInBill} Pcs available.`, 'error');
+        return;
+      }
+
+      currentSaleLines.push({
+        itemId: item.id,
+        name: item.name,
+        batch,
+        expiry,
+        qty,
+        rate,
+        amount: qty * rate
+      });
+
+      // Reset inputs for fast next entry
+      currentSaleSelectedItemId = null;
+      document.getElementById('saleItemSearch').value = '';
+      document.getElementById('saleItemQty').value = 10;
+      document.getElementById('saleItemBatch').value = '';
+      document.getElementById('saleItemExpiry').value = '';
+      document.getElementById('saleItemRate').value = '';
+      renderSaleLines();
+      document.getElementById('saleItemSearch').focus();
+    }
+
+    function removeSaleLine(idx) {
+      currentSaleLines.splice(idx, 1);
+      renderSaleLines();
+    }
+
+    function renderSaleLines() {
+      const tbody = document.getElementById('saleItemsTbody');
+      tbody.innerHTML = '';
+
+      if (currentSaleLines.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400 text-sm">
+              No medicines added yet. Search a medicine above and click <strong>+ Add to Bill</strong>.
+            </td>
+          </tr>
+        `;
+      } else {
+        currentSaleLines.forEach((line, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#F8FAFC]';
+          tr.innerHTML = `
+            <td class="py-3 px-4 text-slate-500 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-[#0F172A]">${line.name}</td>
+            <td class="py-3 px-4 text-slate-600 font-medium">${line.batch}</td>
+            <td class="py-3 px-4 text-slate-600">${line.expiry}</td>
+            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] font-bold text-xs">${line.qty} Pcs</span></td>
+            <td class="py-3 px-4 text-right text-slate-700">${line.rate.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-[#0F172A]">${line.amount.toLocaleString()}</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="removeSaleLine(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const totalPcs = currentSaleLines.reduce((s, l) => s + l.qty, 0);
+      const grandTotal = currentSaleLines.reduce((s, l) => s + l.amount, 0);
+      document.getElementById('saleTotalPcs').textContent = `${totalPcs} Pcs`;
+      document.getElementById('saleSubtotal').textContent = formatPKR(grandTotal);
+      document.getElementById('saleGrandTotal').textContent = formatPKR(grandTotal);
+    }
+
+    function saveAndOpenInvoice(mode) {
+      const cust = customers.find(c => c.id === currentSaleCustomerId);
+      if (!cust) {
+        showToast('Please select or add a Customer Company first.', 'error');
+        document.getElementById('saleCustomerSearch').focus();
+        return;
+      }
+      if (currentSaleLines.length === 0) {
+        showToast('Please add at least one medicine to the bill.', 'error');
+        return;
+      }
+
+      const totalPcs = currentSaleLines.reduce((s, l) => s + l.qty, 0);
+      const grandTotal = currentSaleLines.reduce((s, l) => s + l.amount, 0);
+
+      const invoice = {
+        invoiceNo: nextSaleInvoiceNo,
+        date: document.getElementById('saleDate').value || todayISO,
+        customer: { ...cust },
+        lines: currentSaleLines.map(l => ({ ...l })),
+        totalPcs,
+        grandTotal
+      };
+
+      // Deduct stock in Pcs from Inventory
+      invoice.lines.forEach(line => {
+        const item = items.find(i => i.id === line.itemId);
+        if (item) item.stock = Math.max(0, item.stock - line.qty);
+      });
+
+      savedInvoices.unshift(invoice);
+      nextSaleInvoiceNo += 1;
+
+      // Reset Sale Form
+      currentSaleLines = [];
+      clearSelectedCustomer();
+      initSaleScreen();
+
+      // Open A4 Print Preview Modal
+      openInvoicePreviewModal(invoice);
+      showToast(`Invoice #${invoice.invoiceNo} saved & stock deducted!`);
+
+      if (mode === 'print') {
+        setTimeout(() => window.print(), 350);
+      }
+    }
+
+    function renderRecentInvoices() {
+      const tbody = document.getElementById('recentInvoicesTbody');
+      tbody.innerHTML = '';
+      if (savedInvoices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">No invoices saved yet.</td></tr>`;
+        return;
+      }
+      savedInvoices.forEach(inv => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#F8FAFC]';
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 font-extrabold text-[#1D4ED8]">${inv.invoiceNo}</td>
+          <td class="py-3.5 px-5 text-slate-600">${inv.date}</td>
+          <td class="py-3.5 px-5 font-bold text-[#0F172A]">${inv.customer.name}</td>
+          <td class="py-3.5 px-5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] font-bold text-xs">${inv.totalPcs} Pcs</span></td>
+          <td class="py-3.5 px-5 text-right font-extrabold text-[#0F172A]">${formatPKR(inv.grandTotal)}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openSavedInvoice(${inv.invoiceNo})" class="px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white font-bold text-xs transition">
+              <i class="fa-solid fa-print mr-1"></i> View / Print
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openSavedInvoice(invNo) {
+      const inv = savedInvoices.find(i => i.invoiceNo === invNo);
+      if (inv) openInvoicePreviewModal(inv);
+    }
+
+    function openInvoicePreviewModal(inv) {
+      document.getElementById('prevInvNo').textContent = inv.invoiceNo;
+      document.getElementById('prevInvDate').textContent = inv.date;
+      document.getElementById('prevCustName').textContent = inv.customer.name;
+      document.getElementById('prevCustAddress').textContent = inv.customer.address;
+      document.getElementById('prevCustLicense').textContent = inv.customer.license;
+      document.getElementById('prevCustNtn').textContent = inv.customer.ntn || '—';
+
+      const tbody = document.getElementById('prevItemsTbody');
+      tbody.innerHTML = '';
+      inv.lines.forEach((l, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-bold text-[#0F172A]">${l.name}</td>
+          <td class="py-2.5 px-3 text-slate-600">${l.batch}</td>
+          <td class="py-2.5 px-3 text-slate-600">${l.expiry}</td>
+          <td class="py-2.5 px-3 text-center font-semibold">${l.qty}</td>
+          <td class="py-2.5 px-3 text-right">${l.rate.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#0F172A]">${l.amount.toLocaleString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('prevTotalPcs').textContent = `${inv.totalPcs} Pcs`;
+      document.getElementById('prevGrandTotal').textContent = formatPKR(inv.grandTotal);
+
+      document.getElementById('invoicePreviewModal').classList.remove('hidden');
+      document.getElementById('invoicePreviewModal').classList.add('flex');
+    }
+
+    function closeInvoicePreviewModal() {
+      document.getElementById('invoicePreviewModal').classList.add('hidden');
+      document.getElementById('invoicePreviewModal').classList.remove('flex');
+    }
+
+    function downloadPdfTrigger() {
+      const no = document.getElementById('prevInvNo').textContent;
+      showToast(`Invoice_${no}.pdf ready! (Use Print -> Save as PDF or Electron PDF)`);
+      window.print();
+    }
+
+    // ---------------------------------------------------------------------
+    // 5. PURCHASE SCREEN LOGIC
+    // ---------------------------------------------------------------------
+    function initPurchaseScreen() {
+      document.getElementById('purchInvoiceNo').value = nextPurchaseInvoiceNo;
+      if (!document.getElementById('purchDate').value) {
+        document.getElementById('purchDate').value = todayISO;
+      }
+      renderPurchaseLines();
+    }
+
+    function filterPurchaseItems() {
+      const q = (document.getElementById('purchItemSearch').value || '').toLowerCase();
+      const dd = document.getElementById('purchItemDropdown');
+      const matches = items.filter(i =>
+        i.name.toLowerCase().includes(q) ||
+        (i.barcode || '').toLowerCase().includes(q)
+      );
+
+      dd.innerHTML = '';
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No medicine found. Add it in "Add Items".</div>`;
+      } else {
+        matches.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-[#EFF6FF] transition flex items-center justify-between';
+          btn.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-[#0F172A]">${item.name}</div>
+              <div class="text-[11px] text-slate-500">Barcode: ${item.barcode || '—'}</div>
+            </div>
+            <span class="text-xs font-bold text-[#1D4ED8]">Stock: ${item.stock} Pcs</span>
+          `;
+          btn.onclick = () => selectPurchaseItem(item.id);
+          dd.appendChild(btn);
+        });
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function selectPurchaseItem(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      currentPurchSelectedItemId = item.id;
+      document.getElementById('purchItemSearch').value = item.name;
+      document.getElementById('purchItemRate').value = item.purchaseRate;
+      document.getElementById('purchItemBatch').value = item.batch || '';
+      document.getElementById('purchItemExpiry').value = item.expiry || '2028-06';
+      document.getElementById('purchItemDropdown').classList.add('hidden');
+      document.getElementById('purchItemQty').focus();
+    }
+
+    function addPurchaseLineItem() {
+      const item = items.find(i => i.id === currentPurchSelectedItemId);
+      if (!item) {
+        showToast('Please search and select an item first.', 'error');
+        return;
+      }
+      const qty = Number(document.getElementById('purchItemQty').value);
+      const batch = document.getElementById('purchItemBatch').value.trim() || '—';
+      const expiry = document.getElementById('purchItemExpiry').value || '—';
+      const rate = Number(document.getElementById('purchItemRate').value);
+
+      if (!qty || qty <= 0) {
+        showToast('Enter a valid quantity in Pcs.', 'error');
+        return;
+      }
+
+      currentPurchLines.push({
+        itemId: item.id,
+        name: item.name,
+        batch,
+        expiry,
+        qty,
+        rate,
+        total: qty * rate
+      });
+
+      currentPurchSelectedItemId = null;
+      document.getElementById('purchItemSearch').value = '';
+      document.getElementById('purchItemQty').value = 100;
+      document.getElementById('purchItemBatch').value = '';
+      document.getElementById('purchItemRate').value = '';
+      renderPurchaseLines();
+    }
+
+    function removePurchaseLine(idx) {
+      currentPurchLines.splice(idx, 1);
+      renderPurchaseLines();
+    }
+
+    function renderPurchaseLines() {
+      const tbody = document.getElementById('purchItemsTbody');
+      tbody.innerHTML = '';
+
+      if (currentPurchLines.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400 text-sm">
+              No items in this purchase bill yet. Search an item above and click <strong>+ Add Item</strong>.
+            </td>
+          </tr>
+        `;
+      } else {
+        currentPurchLines.forEach((l, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#F8FAFC]';
+          tr.innerHTML = `
+            <td class="py-3 px-4 text-slate-500 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-[#0F172A]">${l.name}</td>
+            <td class="py-3 px-4 text-slate-600 font-medium">${l.batch}</td>
+            <td class="py-3 px-4 text-slate-600">${l.expiry}</td>
+            <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] font-bold text-xs">+${l.qty} Pcs</span></td>
+            <td class="py-3 px-4 text-right text-slate-700">${l.rate.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-[#0F172A]">${l.total.toLocaleString()}</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="removePurchaseLine(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const grandTotal = currentPurchLines.reduce((s, l) => s + l.total, 0);
+      document.getElementById('purchGrandTotal').textContent = formatPKR(grandTotal);
+    }
+
+    function savePurchaseBill() {
+      if (currentPurchLines.length === 0) {
+        showToast('Add at least one medicine to save purchase.', 'error');
+        return;
+      }
+
+      // Increase stock in Inventory & update latest batch/expiry/rate
+      currentPurchLines.forEach(line => {
+        const item = items.find(i => i.id === line.itemId);
+        if (item) {
+          item.stock += line.qty;
+          item.purchaseRate = line.rate;
+          if (line.batch && line.batch !== '—') item.batch = line.batch;
+          if (line.expiry && line.expiry !== '—') item.expiry = line.expiry;
+        }
+      });
+
+      const savedNo = nextPurchaseInvoiceNo;
+      nextPurchaseInvoiceNo += 1;
+      currentPurchLines = [];
+      initPurchaseScreen();
+      showToast(`Purchase #${savedNo} saved! Inventory stock updated.`);
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. ADD ITEMS SCREEN LOGIC
+    // ---------------------------------------------------------------------
+    function saveItemForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const barcode = document.getElementById('itemBarcodeInput').value.trim();
+      const purchaseRate = Number(document.getElementById('itemPurchRateInput').value);
+      const saleRate = Number(document.getElementById('itemSaleRateInput').value);
+
+      if (editId) {
+        const item = items.find(i => i.id === Number(editId));
+        if (item) {
+          item.name = name;
+          item.barcode = barcode;
+          item.purchaseRate = purchaseRate;
+          item.saleRate = saleRate;
+          showToast(`Updated "${name}"`);
+        }
+      } else {
+        items.unshift({
+          id: Date.now(),
+          name,
+          barcode,
+          unit: 'Pcs',
+          purchaseRate,
+          saleRate,
+          stock: 0,
+          batch: '—',
+          expiry: '—'
+        });
+        showToast(`Added "${name}" to Medicines`);
+      }
+
+      resetItemForm();
+      renderItemsTable();
+    }
+
+    function editItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('itemNameInput').value = item.name;
+      document.getElementById('itemBarcodeInput').value = item.barcode || '';
+      document.getElementById('itemPurchRateInput').value = item.purchaseRate;
+      document.getElementById('itemSaleRateInput').value = item.saleRate;
+      document.getElementById('itemFormTitle').innerHTML = `<i class="fa-solid fa-pen"></i> Edit Medicine`;
+      document.getElementById('itemFormSubmitBtn').textContent = 'Update Medicine';
+      document.getElementById('itemFormCancelBtn').classList.remove('hidden');
+    }
+
+    function resetItemForm() {
+      document.getElementById('itemForm').reset();
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemFormTitle').innerHTML = `<i class="fa-solid fa-pills"></i> Add New Medicine`;
+      document.getElementById('itemFormSubmitBtn').textContent = 'Save Medicine';
+      document.getElementById('itemFormCancelBtn').classList.add('hidden');
+    }
+
+    function deleteItem(id) {
+      items = items.filter(i => i.id !== id);
+      renderItemsTable();
+      showToast('Medicine removed.');
+    }
+
+    function renderItemsTable() {
+      const q = (document.getElementById('itemsTableSearch').value || '').toLowerCase();
+      const filtered = items.filter(i =>
+        i.name.toLowerCase().includes(q) ||
+        (i.barcode || '').toLowerCase().includes(q)
+      );
+      document.getElementById('itemsTotalCount').textContent = filtered.length;
+      const tbody = document.getElementById('itemsTableBody');
+      tbody.innerHTML = '';
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#F8FAFC]';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-[#0F172A]">${item.name}</td>
+          <td class="py-3 px-4 text-xs text-slate-500 font-mono">${item.barcode || '—'}</td>
+          <td class="py-3 px-4 text-right text-slate-600">${formatPKR(item.purchaseRate)}</td>
+          <td class="py-3 px-4 text-right font-bold text-[#0F172A]">${formatPKR(item.saleRate)}</td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="editItem(${item.id})" class="p-1.5 rounded-lg text-[#1D4ED8] hover:bg-[#EFF6FF] transition" title="Edit">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+            <button onclick="deleteItem(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition" title="Delete">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------------------------------------------------------------------
+    // 7. INVENTORY SCREEN LOGIC
+    // ---------------------------------------------------------------------
+    function renderInventoryTable() {
+      const q = (document.getElementById('inventorySearch').value || '').toLowerCase();
+      const filtered = items.filter(i =>
+        i.name.toLowerCase().includes(q) ||
+        (i.barcode || '').toLowerCase().includes(q)
+      );
+
+      const totalPcs = items.reduce((s, i) => s + i.stock, 0);
+      const lowCount = items.filter(i => i.stock > 0 && i.stock <= 50).length;
+
+      document.getElementById('invTotalItems').textContent = items.length;
+      document.getElementById('invTotalPcs').textContent = `${totalPcs.toLocaleString()} Pcs`;
+      document.getElementById('invLowStock').textContent = `${lowCount} Items`;
+
+      const tbody = document.getElementById('inventoryTableBody');
+      tbody.innerHTML = '';
+
+      filtered.forEach(item => {
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1D4ED8]">In Stock</span>`;
+        if (item.stock === 0) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-600">Out of Stock</span>`;
+        } else if (item.stock <= 50) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700">Low Stock</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#F8FAFC]';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-[#0F172A]">${item.name}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-500 font-mono">${item.barcode || '—'}</td>
+          <td class="py-3.5 px-4 text-slate-600 font-medium">${item.batch || '—'}</td>
+          <td class="py-3.5 px-4 text-slate-600">${item.expiry || '—'}</td>
+          <td class="py-3.5 px-4 text-center font-extrabold text-[#1D4ED8]">${item.stock.toLocaleString()} Pcs</td>
+          <td class="py-3.5 px-4 text-right text-slate-600">${formatPKR(item.purchaseRate)}</td>
+          <td class="py-3.5 px-4 text-right font-bold text-[#0F172A]">${formatPKR(item.saleRate)}</td>
+          <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------------------------------------------------------------------
+    // 8. ADD CUSTOMER SCREEN LOGIC
+    // ---------------------------------------------------------------------
+    function saveCustomerForm(e) {
+      e.preventDefault();
+      const newCust = {
+        id: Date.now(),
+        name: document.getElementById('custNameInput').value.trim(),
+        license: document.getElementById('custLicenseInput').value.trim(),
+        address: document.getElementById('custAddressInput').value.trim(),
+        ntn: document.getElementById('custNtnInput').value.trim() || '—',
+      };
+      customers.unshift(newCust);
+      document.getElementById('customerForm').reset();
+      renderCustomersTable();
+      showToast(`Customer "${newCust.name}" saved!`);
+    }
+
+    function deleteCustomer(id) {
+      customers = customers.filter(c => c.id !== id);
+      renderCustomersTable();
+      showToast('Customer deleted.');
+    }
+
+    function renderCustomersTable() {
+      const q = (document.getElementById('customersTableSearch').value || '').toLowerCase();
+      const filtered = customers.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.license.toLowerCase().includes(q) ||
+        (c.ntn || '').toLowerCase().includes(q)
+      );
+      document.getElementById('customersTotalCount').textContent = filtered.length;
+      const tbody = document.getElementById('customersTableBody');
+      tbody.innerHTML = '';
+
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#F8FAFC]';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-[#0F172A]">${c.name}</td>
+          <td class="py-3 px-4 text-xs font-semibold text-[#1D4ED8]">${c.license}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${c.ntn || '—'}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${c.address}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteCustomer(${c.id})" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition" title="Delete">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------------------------------------------------------------------
+    // 9. INITIALIZE APP
+    // ---------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('headerDateLabel').textContent = new Date().toLocaleDateString('en-PK', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      goHome();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck & build frontend
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Package Windows NSIS installer (.exe)
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zafar-Sons-Pharmacy-Windows-Installer
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
+
+      - name: Create GitHub Release with Windows .exe
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Zafar Sons Pharmacy Services v1.0.${{ github.run_number }}
+          generate_release_notes: true
+          files: |
+            release/*.exe
+            release/*.blockmap
